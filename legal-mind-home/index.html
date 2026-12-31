@@ -171,6 +171,12 @@ nav.fc{display:block;background:none;padding:0;margin:0}.fc h4{color:#d4a24c;mar
 .ring img{width:130px;left:-65px;object-fit:contain;object-position:center;border:0;box-shadow:none;filter:drop-shadow(0 10px 10px #0008)}
 s{opacity:.6;font-size:.7em;font-weight:400}
 @media(max-width:800px){.ring img{width:90px;left:-45px}}
+.ph{width:110px;height:145px;margin:0 auto 6px;padding:10px;display:flex;align-items:center;justify-content:center;background:linear-gradient(90deg,#0006,#0000 14%),#1f3b30;color:#f3d99c;font:700 15px/1.2 Fraunces,serif;border-radius:3px 8px 8px 3px;box-shadow:6px 8px 16px #0005}
+.hr{height:390px}.ring{--z:230px;animation-name:spin2}
+.ring img{width:176px;height:230px;left:-88px;top:-115px}
+@keyframes spin2{from{transform:translateZ(-230px) rotateX(-10deg) rotateY(0)}to{transform:translateZ(-230px) rotateX(-10deg) rotateY(-360deg)}}
+@media(max-width:800px){.hr{height:300px}.ring{--z:150px;animation-name:spin}.ring img{width:118px;height:156px;left:-59px;top:-78px}}
+.ring img{object-fit:fill}
 @media(prefers-reduced-motion:reduce){.rack span{opacity:1;transform:none}*{animation:none!important;transition:none!important}.run{overflow-x:auto}.rv{opacity:1;transform:none}}
 </style>
 </head>
@@ -235,9 +241,11 @@ $('q').onkeydown=e=>{if(e.key==='Enter')find()};
 draw(B);
 function tab(f){const t=$('fresh');t.innerHTML=(f?[15,16,17,19,22,27,28,29]:[9, 28, 7, 19, 8, 11, 23, 24, 2, 14]).map(i=>card(B[i])).join('').repeat(2);t.style.animation='none';void t.offsetWidth;t.style.animation='';t.style.animationDirection=f?'normal':'reverse';[...$('tabs').children].forEach((b,i)=>{b.classList.toggle('on',i===f);b.setAttribute('aria-pressed',i===f)})}
 tab(0);
-$('counts').innerHTML=[['⚖️','Law Books',4258],['📜','Bare Acts',876],['🏛️','Publishers',28],['📊','CA Books',81],['📁','CS Books',9]].map(([e,k,v],i)=>`<button style="--c:${C[i]}" onclick="${k==='CA Books'?"menu('CA Books');scrollTo(0,0)":k==='Publishers'?"go('pubs')":"go('list')"}"><i>${e}</i><b data-v="${v}">${v}</b>${k}</button>`).join('');
+$('counts').innerHTML=[['⚖️','Law Books',4258],['📜','Bare Acts',876],['🏛️','Publishers',28],['📊','CA Books',81],['📁','CS Books',9]].map(([e,k,v],i)=>`<button style="--c:${C[i]}" onclick="${k==='CA Books'?"menu('CA Books');scrollTo(0,0)":k==='Publishers'?"go('pubs')":"go('list')"}"><i>${e}</i><b data-n="${v}">0</b>${k}</button>`).join('');
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);e.target.classList.add('in');e.target.querySelectorAll('[data-v]').forEach(b=>{let s;const f=t=>{s??=t;const p=Math.min((t-s)/1400,1);b.textContent=Math.round(b.dataset.v*p);if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}),{threshold:.05});
 document.querySelectorAll('.rv').forEach(e=>io.observe(e));
+const nio=new IntersectionObserver(es=>es.forEach(e=>{const b=e.target;if(!e.isIntersecting){cancelAnimationFrame(b.raf);b.run=0;b.textContent=0;return}if(e.intersectionRatio<.9||b.run)return;b.run=1;if(matchMedia('(prefers-reduced-motion:reduce)').matches){b.textContent=b.dataset.n;return}let t0;const f=t=>{t0??=t;const p=Math.min((t-t0)/1600,1);b.textContent=Math.round(b.dataset.n*p);if(p<1)b.raf=requestAnimationFrame(f)};b.raf=requestAnimationFrame(f)}),{threshold:[0,.9],rootMargin:'0px 0px -12% 0px'});
+document.querySelectorAll('[data-n]').forEach(b=>nio.observe(b));
 
 let cur=0;const F=$('flow');
 F.innerHTML=B.map((b,i)=>`<button aria-label="${b[0]}" onclick="cur=${i};turn(0)"><img src="${IMG[i]}" alt=""></button>`).join('');
@@ -245,22 +253,23 @@ function turn(d){const n=B.length;cur=(cur+d+n)%n;[...F.children].forEach((e,i)=
 const [t,by,pr]=B[cur];$('info').innerHTML=`<h3>${t}</h3><small>${by.trim()}</small><strong>${price(cur)}</strong> <button onclick="add()">Add to cart</button>`}
 turn(0);
 let x0;F.ontouchstart=e=>x0=e.touches[0].clientX;F.ontouchend=e=>{const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>40)turn(d<0?1:-1)};
-if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(()=>{if(!F.matches(':hover')&&!F.querySelector(':focus-visible'))turn(1)},2000);
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(()=>{if(!F.matches(':hover')&&!F.querySelector(':focus-visible'))turn(1)},1200);
 $('stock').innerHTML=['Eastern Book Company','Taxmann','Law & Justice Publishing Co.','Professional Book Publishers','Bharat Law House','Whitesmann Publishing','Asia Law House','LexisNexis','Vinod Publications','Hind Law House','Lawmann','Snow White Publications','Whytes & Co.','Eastern Law House'].map(p=>`<span>${p}</span>`).join('').repeat(2);
 $('cup').innerHTML=[['Criminal','Penal Law|Criminal Procedure|Evidence|Criminology & Penology|Forensic Science & Medical Law'],['Civil & Property','Civil Procedure Code|Contract Law|Land & Property Laws|Limitation Act|Tort Law|Wills & Succession|Family Law|Consumer Protection|Sale of Goods & Partnership'],['Corporate, Tax & Commercial','Company Law|Taxation Law|Banking Law|Insolvency & Bankruptcy|Competition Law|Insurance Law|Arbitration & Conciliation|Business Law|Labour & Service Laws'],['Public & Constitutional','Constitutional Law|Administrative Law|Human Rights|Right to Information|Environmental Law|International Law|Interpretation of Statutes'],['Practice & Skills','Pleadings, Drafting & Conveyancing|Legal Ethics & Advocacy|Legal Research & Methodology|Moot Court & Practical Training|Legal Dictionary & Language|Jurisprudence & Legal Theory'],['New Age Law','Cyber Law & IT|Intellectual Property Rights|Copyright Law|Artificial Intelligence & Law|Media Law|Women & Children']].map(([t,l])=>`<section class="rack"><h3>${t}</h3><div>${l?l.split('|').map((x,i)=>`<span tabindex="0" style="--c:${C[i%7]};--d:${i*.07}s">${x}</span>`).join(''):'<p>Subjects coming soon</p>'}</div></section>`).join('');
 const cio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');cio.unobserve(e.target)}}),{threshold:.15});document.querySelectorAll('.rack').forEach(e=>cio.observe(e));
 const EX=[['CA Books',81,'#1f3b30'],['CS Books',9,'#1f2a44'],['Law Books',4258,'#7a1431']];
 const SUB={'Penal Law':/nyaya/i,'Evidence':/sakshya/i,'Civil Procedure Code':/civil procedure/i,'Contract Law':/contract/i,'Company Law':/company/i,'Banking Law':/banking/i,'Constitutional Law':/constitution/i,'Administrative Law':/administrative/i,'Environmental Law':/environment/i,'Cyber Law & IT':/cyber/i,'Women & Children':/child/i,'Tort Law':/torts/i,'Family Law':/hindu law/i,'Land & Property Laws':/land laws/i,'Labour & Service Laws':/labour/i,'Interpretation of Statutes':/interpretation/i,'Jurisprudence & Legal Theory':/jurisprudence/i,'Intellectual Property Rights':/intellectual/i};
 $('ex').innerHTML=EX.map(([n,v,c],i)=>`<button style="--c:${c}" onclick="pick(${i})"><span class="pg"><b>${v}</b>${n}</span><span class="lid">${n}<small>Ace Your Exam</small></span></button>`).join('');
+const TOT={'Environmental Law':56};
 let exam=2;
 function pick(k){exam=k;[...$('ex').children].forEach((b,i)=>{b.classList.toggle('on',i===k);b.setAttribute('aria-pressed',i===k)});
 const l=k===2?Object.keys(SUB):k===0?M['CA Books']:[];
 $('pan').innerHTML=`<div class="lp">${l.map(x=>`<button onclick="sub(this)">${x}</button>`).join('')||'<h3>CS Books</h3>'}</div><div class="rp" id="rp"></div>`;
 const f=$('pan').querySelector('.lp button');if(f)sub(f);else result('CS Books',[])}
 function sub(el){$('pan').querySelectorAll('.lp button').forEach(b=>b.classList.toggle('sel',b===el));const x=el.textContent,r=exam===2?SUB[x]:null;result(x,r?B.map((b,i)=>i).filter(i=>r.test(B[i][0])):[])}
-function result(t,a){$('rp').innerHTML=`<h3>${t}</h3><div class="hits">${a.map((i,n)=>`<figure style="animation-delay:${n*.12}s"><img src="${IMG[i]}" alt="${B[i][0]}"><figcaption>${B[i][0]}<b>${price(i)}</b><button onclick="add()">Add to cart</button></figcaption></figure>`).join('')||`<p><strong>${EX[exam][1]}</strong>${EX[exam][0]}</p>`}</div><button class="go" onclick="go('list')">Show books</button>`}
+function result(t,a){$('rp').innerHTML=`<h3>${t}</h3><div class="hits">${a.map((i,n)=>`<figure style="animation-delay:${n*.12}s"><img src="${IMG[i]}" alt="${B[i][0]}"><figcaption>${B[i][0]}<b>${price(i)}</b><button onclick="add()">Add to cart</button></figcaption></figure>`).join('')||`<figure><div class="ph">${t}</div><figcaption>Cover coming soon</figcaption></figure>`}</div><button class="go" onclick="go('list')">${exam===2?(TOT[t]>a.length?`+${TOT[t]-a.length} more`:'+ More books'):`+${EX[exam][1]-a.length} more`}</button>`}
 pick(2);
-$('ring').innerHTML=[0,1,2,3,13,4,11,12,14,10].map((b,i)=>`<img src="${IMG[b]}" alt="" style="transform:rotateY(${i*36}deg) translateZ(var(--z))">`).join('');
+$('ring').innerHTML=[2,4,9,11,14,19,22,24].map((b,i)=>`<img src="${IMG[b]}" alt="" style="transform:rotateY(${i*45}deg) translateZ(var(--z))">`).join('');
 $('wtt').innerHTML='<span>📢 Join our WhatsApp Community • Get new arrivals, latest editions, offers and exam updates • Tap for more information</span>'.repeat(6);
 function hs(){$('q').value=$('q2').value;find()}
 function roll(d){$('best').scrollBy({left:d*460})}
